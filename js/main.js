@@ -573,6 +573,7 @@ function run(theatre, { slate, warm, room, work, entry }) {
   const hurryEvents = ['wheel', 'touchmove', 'keydown'];
   hurryEvents.forEach((ev) => window.addEventListener(ev, hurry, { passive: true }));
   skipBtn.addEventListener('click', () => finishIntro());
+  html.classList.add('can-skip');
   document.addEventListener('visibilitychange', () => {
     const o = theatre.opening;
     if (!document.hidden && o.active && o.held === undefined && !o.video.ended) o.video.play().catch(() => {});

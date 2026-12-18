@@ -192,6 +192,8 @@ html.is-rehearsal .curtain-black { opacity: .999; }
   transition: transform .4s var(--ease-out);
 }
 html.is-loading:not(.is-gated) .loader { opacity: 1; transition-duration: .5s; }
+/* after Skip the page can be read already, so the line keeps out of the text */
+html.is-ready.is-loading .loader { inset: 0 0 auto 0; width: auto; transform: none; }
 
 .skip-opening {
   position: fixed;
@@ -210,10 +212,11 @@ html.is-loading:not(.is-gated) .loader { opacity: 1; transition-duration: .5s; }
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .6s linear, visibility 0s .6s, color .25s;
+  transition: opacity .2s linear, visibility 0s .2s, color .25s;
 }
 .skip-opening:hover, .skip-opening:focus-visible { color: var(--ivory); }
-html.is-intro.has-slate .skip-opening { opacity: 1; visibility: visible; transition: opacity 1s linear 1.2s, visibility 0s, color .25s; }
+/* offered a few seconds in: while the slate falls, or on a slow line during the wait */
+html.is-intro.can-skip .skip-opening { opacity: 1; visibility: visible; transition: opacity 1s linear 2.8s, visibility 0s, color .25s; }
 
 .scrim {
   position: fixed;
@@ -757,14 +760,14 @@ main { position: relative; z-index: 10; }
   margin: 0 auto 5.2vh;
   text-align: center;
 }
-/* a pool of shadow behind the words, so the room's brass lines never cross them */
+/* a band of shadow behind the words, so the room's brass lines never cross them */
 .contact::before {
   content: "";
   position: absolute;
-  inset: -34% -10% -40%;
+  inset: -34% calc(50% - 50vw) -40%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(8, 4, 6, .78), rgba(8, 4, 6, .5) 55%, rgba(8, 4, 6, 0));
+  background: linear-gradient(180deg, rgba(8, 4, 6, 0), rgba(8, 4, 6, .3) 20%, rgba(8, 4, 6, .64) 42%, rgba(8, 4, 6, .68) 64%, rgba(8, 4, 6, .5) 84%, rgba(8, 4, 6, .3));
 }
 .contact-title {
   font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.8rem);
