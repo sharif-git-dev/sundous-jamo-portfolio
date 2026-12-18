@@ -216,7 +216,7 @@ html.is-ready.is-loading .loader { inset: 0 0 auto 0; width: auto; transform: no
 }
 .skip-opening:hover, .skip-opening:focus-visible { color: var(--ivory); }
 /* offered a few seconds in: while the slate falls, or on a slow line during the wait */
-html.is-intro.can-skip .skip-opening { opacity: 1; visibility: visible; transition: opacity 1s linear 2.8s, visibility 0s, color .25s; }
+html.is-intro.can-skip:not(.screen-ui-on) .skip-opening { opacity: 1; visibility: visible; transition: opacity 1s linear 2.8s, visibility 0s, color .25s; }
 
 .scrim {
   position: fixed;

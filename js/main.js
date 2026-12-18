@@ -504,7 +504,7 @@ function run(theatre, { slate, warm, room, work, entry }) {
   function ask(on, instant) {
     html.classList.add('screen-ui-on');
     // the hint to scroll waits until there is somewhere to go
-    const lines = on && !introDone ? prompt.slice(0, 1) : prompt;
+    const lines = on && !introDone && !mayLeave ? prompt.slice(0, 1) : prompt;
     gsap.to(lines, { opacity: on ? 1 : 0, y: on ? 0 : -6, duration: instant ? 0 : on ? 1.1 : 0.45, stagger: instant ? 0 : on ? 0.16 : 0.04, ease: on ? 'expo.out' : 'power2.out', overwrite: true });
     gsap.to(wordsEl, { '--scrim-o': on ? 1 : 0, duration: instant ? 0 : 0.9, overwrite: 'auto' });
   }
@@ -559,6 +559,7 @@ function run(theatre, { slate, warm, room, work, entry }) {
   const skipBtn = $('.skip-opening');
   let hurried = false;
   let asked = false;                             // the question is up while the room is still on its way
+  let mayLeave = false;                          // and has been for a while, so a scroll goes ahead without the room
 
   // an impatient scroll speeds things up instead of cutting them off
   const hurry = (e) => {
@@ -566,6 +567,7 @@ function run(theatre, { slate, warm, room, work, entry }) {
       if (e.key === 'Escape') { finishIntro(); return; }
       if (!['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) return;
     }
+    if (mayLeave) { finishIntro(); return; }
     if (hurried || introDone) return;
     hurried = true;
     if (theatre.opening.active) theatre.opening.video.playbackRate = 2;
@@ -582,7 +584,7 @@ function run(theatre, { slate, warm, room, work, entry }) {
   function leaveSlate() {
     const o = theatre.opening;
     work.release();
-    asked = false;
+    asked = mayLeave = false;
     if (o.left) return;
     o.left = true;
     if (o.active) { o.active = false; rig.ready = false; }
@@ -673,7 +675,11 @@ function run(theatre, { slate, warm, room, work, entry }) {
         ask(true);
         await wait(1400);
         work.release();
-        await until(() => theatre.ready);
+        const ready = until(() => theatre.ready);
+        await Promise.race([ready, wait(2600)]);
+        if (gone()) return;
+        if (!theatre.ready) { mayLeave = true; ask(true); }
+        await ready;
         if (gone()) return;
         leaveSlate();
       }
