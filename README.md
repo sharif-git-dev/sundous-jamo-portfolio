@@ -1,5 +1,7 @@
 # Sundous Jamo: portfolio
 
+**Live: https://sharif-git-dev.github.io/sundous-jamo-portfolio/**
+
 A static site with no build step. A clapperboard falls out of the dark, lands upside down and opens on a film. The film plays for two seconds and stops, the picture house around it lights up, and scrolling moves the camera through the room.
 
 ## Run it locally
@@ -35,7 +37,9 @@ Edit `js/config.js`:
 
 ## Deploy
 
-Upload everything except `source/`, `.claude/` and the `.md` files to any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages). There is nothing to build. The host should support range requests for the two videos, which all of these do.
+GitHub Pages publishes the `main` branch: every push is online a minute or two later.
+
+To use another static host (Netlify, Vercel, Cloudflare Pages), upload everything except `source/`, `.claude/` and the `.md` files. There is nothing to build. If the address changes, for example to a domain of its own, change it in the head of `index.html` (three places), so shared links keep their preview picture. The host should support range requests for the two videos, which all of these do.
 
 ## How it is made
 
