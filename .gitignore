@@ -1,0 +1,8 @@
+# working files of the render scripts
+work/
+__pycache__/
+*.blend1
+
+# system files
+.DS_Store
+Thumbs.db

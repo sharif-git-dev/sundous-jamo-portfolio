@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Start in the dark for the opening. If the scripts never arrive,
+    // fall back to the plain readable page after a few seconds.
+    document.documentElement.className = 'js is-intro';
+    setTimeout(function () {
+      if (!window.__booted) {
+        var c = document.documentElement.classList;
+        c.remove('is-intro');
+        c.add('no-webgl', 'is-ready', 'ui-on');
+        var v = window.__slate && window.__slate.video;
+        if (v) { v.removeAttribute('src'); v.load(); }
+      }
+    }, 9000);
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    // The falling clapperboard is the first thing anyone sees, so it is fetched first,
+    // ahead of the scripts that show it (js/world/opening.js takes over from here).
+    function fetchSlate() {
+      if (window.__slate) return window.__slate;
+      var tall = window.innerWidth < window.innerHeight;
+      var url = 'assets/film/opening-' + (tall ? 'tall' : 'wide') + '.mp4';
+      var slate = window.__slate = { tall: tall, began: performance.now() };
+      // iPhones and iPads fetch a video only once it plays, so there it comes as a file
+      if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        slate.file = fetch(url);
+        slate.file.catch(function () {});
+        return slate;
+      }
+      var v = slate.video = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      v.src = url;
+      v.load();
+      return slate;
+    }
+    if (location.hash.length < 2) fetchSlate();       // a link to a section skips the opening
+  </script>
+  <title>Sundous Jamo · Documentary research &amp; script development</title>
+  <meta name="description" content="Sundous Jamo is a film and media professional working in documentary research, script development and creative project coordination, and co-founder of the Syrian Film Initiative.">
+  <meta name="theme-color" content="#0c0709">
+  <meta property="og:title" content="Sundous Jamo · Documentary research & script development">
+  <meta property="og:description" content="Documentary research, script development and creative project coordination. Co-founder of the Syrian Film Initiative.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/gloock-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "gsap": "./vendor/gsap/index.js",
+      "lenis": "./vendor/lenis/lenis.mjs"
+    }
+  }
+  </script>
+  <link rel="modulepreload" href="vendor/three/three.module.js">
+  <link rel="modulepreload" href="vendor/three/three.core.js">
+  <link rel="modulepreload" href="vendor/gsap/index.js">
+  <link rel="modulepreload" href="vendor/gsap/gsap-core.js">
+  <link rel="modulepreload" href="vendor/gsap/CSSPlugin.js">
+  <link rel="modulepreload" href="vendor/lenis/lenis.mjs">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/motion.js">
+  <link rel="modulepreload" href="js/path.js">
+  <link rel="modulepreload" href="js/world/theatre.js">
+  <link rel="modulepreload" href="js/world/cinema.js">
+  <link rel="modulepreload" href="js/world/post.js">
+  <link rel="modulepreload" href="js/world/reel.js">
+  <link rel="modulepreload" href="js/world/opening.js">
+  <link rel="modulepreload" href="js/world/posters.js">
+  <link rel="modulepreload" href="js/world/layout.js">
+  <link rel="modulepreload" href="js/world/util.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip the opening</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="curtain-black" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="edges" aria-hidden="true"></div>
+  <div class="loader" aria-hidden="true"></div>
+  <button type="button" class="skip-opening">Skip opening</button>
+
+  <!-- Shown once, before the opening, on devices set to show less motion -->
+  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-q" aria-describedby="gate-a" hidden>
+    <p class="gate-q" id="gate-q">This site moves like a film.</p>
+    <p class="gate-a" id="gate-a">Your device is set to show less motion. You can change this at any time at the bottom of the page.</p>
+    <div class="gate-actions">
+      <button type="button" class="gate-play" data-choice="full">Play with motion</button>
+      <button type="button" class="gate-calm" data-choice="reduce">Keep it calm</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a class="wordmark" href="#top" data-nav>Sundous Jamo</a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#work" data-nav>Work</a>
+      <a href="#about" data-nav>About</a>
+      <a href="#contact" data-nav class="topnav-exit">Contact</a>
+    </nav>
+    <span class="tc" aria-hidden="true"><span class="tc-dot"></span><span class="tc-num">00:00:00:00</span></span>
+  </header>
+
+  <!-- Overlay that follows the cinema screen in the 3D room -->
+  <div class="screen-ui" aria-hidden="true">
+    <div class="prompt">
+      <p class="prompt-q">Would you like to continue watching?</p>
+      <p class="prompt-a"><span class="prompt-pause"></span>Paused. Scroll to continue</p>
+    </div>
+    <div class="player">
+      <span class="player-icon"></span>
+      <span class="player-bar"><i></i></span>
+      <span class="player-tc">00:00</span>
+    </div>
+  </div>
+
+  <div class="poster-hint" aria-hidden="true"></div>
+
+  <main>
+    <!-- 1. Opening -->
+    <section id="top" class="scene scene-opening" data-scene="opening" data-chapter="Opening">
+      <div class="plaque">
+        <h1 class="plaque-name">Sundous Jamo</h1>
+        <p class="plaque-roles">Documentary research <span>·</span> Script development <span>·</span> Creative project coordination</p>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </section>
+
+    <!-- 2. Work -->
+    <section id="work" class="scene scene-work" data-scene="work" data-chapter="Now showing">
+      <div class="block block-intro">
+        <div class="panel" data-reveal>
+          <h2 class="display">Now showing</h2>
+          <p class="lede">Five films and screenplays, each credited with the role she played. Stills and trailers will join these title cards as the films are released.</p>
+        </div>
+      </div>
+
+      <ol class="films">
+        <li class="block film" data-film="0">
+          <article class="panel film-card" data-reveal>
+            <img class="film-art" alt="" width="200" height="300" loading="lazy">
+            <h3 class="film-title">UNO</h3>
+            <p class="film-format">Original short-film screenplay · In development</p>
+            <dl class="credits-list">
+              <div><dt>Her role</dt><dd>Screenwriter</dd></div>
+              <div><dt>Year</dt><dd>2026</dd></div>
+            </dl>
+          </article>
+        </li>
+        <li class="block film" data-film="1">
+          <article class="panel film-card" data-reveal>
+            <img class="film-art" alt="" width="200" height="300" loading="lazy">
+            <h3 class="film-title">Black Ice Cream</h3>
+            <p class="film-format">Documentary</p>
+            <p class="film-note">A human story set in the world of oil-refinery work in Syria.</p>
+            <dl class="credits-list">
+              <div><dt>Her role</dt><dd>Documentary research &amp; production consultation</dd></div>
+              <div><dt>Engagement</dt><dd>Project-based</dd></div>
+            </dl>
+          </article>
+        </li>
+        <li class="block film" data-film="2">
+          <article class="panel film-card" data-reveal>
+            <img class="film-art" alt="" width="200" height="300" loading="lazy">
+            <h3 class="film-title">Future in Cinema</h3>
+            <p class="film-format">Short documentary</p>
+            <dl class="credits-list">
+              <div><dt>Her role</dt><dd>Research, writing &amp; preparation</dd></div>
+              <div><dt>Year</dt><dd>2020</dd></div>
+            </dl>
+          </article>
+        </li>
+        <li class="block film" data-film="3">
+          <article class="panel film-card" data-reveal>
+            <img class="film-art" alt="" width="200" height="300" loading="lazy">
+            <h3 class="film-title">How to Shoot a Documentary</h3>
+            <p class="film-format">Short documentary</p>
+            <dl class="credits-list">
+              <div><dt>Her role</dt><dd>Research &amp; writing</dd></div>
+              <div><dt>Year</dt><dd>2019</dd></div>
+            </dl>
+          </article>
+        </li>
+        <li class="block film" data-film="4">
+          <article class="panel film-card" data-reveal>
+            <img class="film-art" alt="" width="200" height="300" loading="lazy">
+            <h3 class="film-title">My Life</h3>
+            <p class="film-format">Short film</p>
+            <dl class="credits-list">
+              <div><dt>Her role</dt><dd>Production &amp; direction</dd></div>
+              <div><dt>Year</dt><dd>2018</dd></div>
+            </dl>
+          </article>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 3. About -->
+    <section id="about" class="scene scene-about" data-scene="about" data-chapter="About">
+      <div class="block block-flow block-about">
+        <div class="panel about about-intro" data-reveal>
+          <h2 class="display">The story before the shoot</h2>
+          <div class="about-grid">
+            <p class="lede">Sundous Jamo is a film and media professional working in documentary research, script development and creative project coordination.</p>
+            <figure class="portrait" data-portrait>
+              <div class="portrait-frame">
+                <span class="portrait-mono" aria-hidden="true">SJ</span>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <div class="panel about about-more" data-reveal>
+          <p>She holds a Bachelor's degree in Film and Television and a Master's degree in Migration, Gender and Women's Studies, so she brings visual-storytelling knowledge and research rigour to the same table. Her work spans editorial preparation, interview-question development, scriptwriting and media analysis.</p>
+          <p>She co-founded the Syrian Film Initiative, where she helps emerging filmmakers develop their projects through story discussions, research and feedback on narrative approach, and works with creative teams and international organisations.</p>
+          <dl class="facts">
+            <div>
+              <dt>Education</dt>
+              <dd>Bachelor's in Film and Television</dd>
+              <dd>Master's in Migration, Gender and Women's Studies</dd>
+            </div>
+            <div>
+              <dt>Languages</dt>
+              <dd><span lang="ar" dir="rtl" class="script-ar">العربية</span> Arabic</dd>
+              <dd><span lang="tr" class="script-tr">Türkçe</span> Turkish</dd>
+              <dd>English</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Experience -->
+    <section id="experience" class="scene scene-experience" data-scene="experience" data-chapter="Behind the scenes">
+      <div class="block block-flow">
+        <div class="panel panel-wide" data-reveal>
+          <h2 class="display">Behind the scenes</h2>
+        </div>
+
+        <article class="panel panel-wide job" data-reveal>
+          <header class="job-head">
+            <h3>Syrian Film Initiative</h3>
+            <p class="job-roles"><span>Co-founder &amp; board member <time>2020 to present</time></span><span>Project coordinator <time>Sep 2025 to present</time></span></p>
+          </header>
+          <ul>
+            <li>Co-founded an independent initiative supporting Syrian filmmakers and the development of film projects.</li>
+            <li>Develops participants' film ideas through story discussions, research, feedback on narrative approaches and follow-up on project progress.</li>
+            <li>Coordinates activities and communication between participants and the initiative team, and supports internal workflows.</li>
+            <li>Supports the organisation of filmmaking workshops and collaborative creative activities.</li>
+          </ul>
+        </article>
+
+        <article class="panel panel-wide job" data-reveal>
+          <header class="job-head">
+            <h3>Researcher &amp; scriptwriter</h3>
+            <p class="job-roles"><span>Selected journalism and audiovisual projects <time>Project-based</time></span></p>
+          </header>
+          <ul>
+            <li>Researched and prepared two published podcast episodes on social media and violence against women, including interview questions and scripts.</li>
+            <li>Researched and prepared a television report on school dropout, including the script, questions and voice-over.</li>
+            <li>Contributed research, interview questions and scriptwriting to a Manbarhun podcast episode on Syrian women's participation in media.</li>
+            <li>Prepared and presented an episode of the Lebanese Stand-up podcast on censorship and comedy, part of a training programme organised by Sawt with the Heinrich Böll Foundation, Beirut Office.</li>
+          </ul>
+        </article>
+
+        <article class="panel panel-wide job" data-reveal>
+          <header class="job-head">
+            <h3>Black Ice Cream</h3>
+            <p class="job-roles"><span>Documentary research &amp; production consultation <time>Project-based</time></span></p>
+          </header>
+          <ul>
+            <li>Contributed research and production consultation to a documentary exploring a human story in the context of oil-refinery work in Syria.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Craft -->
+    <section id="craft" class="scene scene-craft" data-scene="craft" data-chapter="Craft">
+      <div class="block block-tall">
+        <div class="panel panel-wide" data-reveal>
+          <h2 class="display">What she brings to a production</h2>
+          <div class="departments">
+            <div class="dept">
+              <h3>Research</h3>
+              <ul>
+                <li>Documentary research &amp; development</li>
+                <li>Story research &amp; narrative development</li>
+                <li>Interview research and question writing</li>
+                <li>Media monitoring and analysis</li>
+                <li>Research documentation and reporting</li>
+              </ul>
+            </div>
+            <div class="dept">
+              <h3>Writing</h3>
+              <ul>
+                <li>Script and editorial research</li>
+                <li>Podcast and TV programme preparation</li>
+              </ul>
+            </div>
+            <div class="dept">
+              <h3>Coordination</h3>
+              <ul>
+                <li>Production and project coordination</li>
+                <li>Creative team communication</li>
+                <li>Workshop and activity coordination</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Credits -->
+    <section id="credits" class="scene scene-credits" data-scene="credits" data-chapter="Credits">
+      <div class="sr-only">
+        <h2>Credits</h2>
+        <p>Every department on this site is credited to Sundous Jamo: documentary research, script and editorial research, story research and narrative development, interview research and question writing, podcast and TV programme preparation, production and project coordination, creative team communication, research documentation and reporting, media monitoring and analysis, workshop and activity coordination. Languages: Arabic, Turkish and English. Selected collaborations: Syrian Film Initiative; Sawt; Heinrich Böll Foundation, Beirut Office; Manbarhun.</p>
+      </div>
+    </section>
+
+    <!-- 7. Contact -->
+    <section id="contact" class="scene scene-contact" data-scene="contact" data-chapter="Contact">
+      <div class="contact" data-reveal>
+        <h2 class="display contact-title">Have a story that needs finding?</h2>
+        <p class="contact-copy">Write to Sundous about documentary research, script development or creative project coordination.</p>
+        <div class="contact-actions">
+          <a class="contact-mail" data-email href="mailto:sendosjamo1996@gmail.com">sendosjamo1996@gmail.com</a>
+          <button class="contact-copybtn" type="button" data-copy>Copy address</button>
+        </div>
+        <p class="contact-status" role="status" aria-live="polite"></p>
+      </div>
+      <footer class="footer">
+        <span>© <span data-year>2026</span> Sundous Jamo</span>
+        <span>Title cards designed for this site</span>
+      </footer>
+    </section>
+  </main>
+
+  <nav class="scrubber" aria-label="Chapters">
+    <span class="scrub-state" aria-hidden="true"></span>
+    <span class="scrub-label" aria-hidden="true">Opening</span>
+    <div class="scrub-track">
+      <span class="scrub-fill"></span>
+    </div>
+    <button type="button" class="motion-toggle" data-motion-toggle aria-pressed="true">Motion <b>on</b></button>
+  </nav>
+
+  <noscript>
+    <style>.scene-opening .plaque{opacity:1}</style>
+  </noscript>
+</body>
+</html>

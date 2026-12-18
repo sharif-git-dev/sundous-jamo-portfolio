@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Slate lettering</title>
+<style>body { font: 16px/1.5 system-ui; margin: 2rem; } a { margin-right: 1rem; }</style>
+<!-- Draws the printed lettering and the brass name of the slate with the site's own fonts.
+     Open it through the local server (/source/textures/slate_labels.html), save both
+     pictures next to slate-chalk.png, and give that folder to blender/slate.py as --tex. -->
+<p id="out">Drawing…</p>
+<script type="module">
+const draw = (async () => {
+  const load = async (name, url, desc) => { const f = new FontFace(name, `url(${url})`, desc); await f.load(); document.fonts.add(f); };
+  await load('G', '/assets/fonts/gloock-400-latin.woff2', {});
+  await load('H', '/assets/fonts/hanken-grotesk-latin.woff2', { weight: '100 900' });
+  const MM = 27, W = Math.round(300 * MM), H = Math.round(220 * MM);
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.scale(MM, MM); x.fillStyle = x.strokeStyle = '#fff'; return [c, x]; };
+  const track = (x, str, px, py, sp, align = 'left') => {
+    x.letterSpacing = `${sp}px`;
+    x.textAlign = 'left';
+    const w = x.measureText(str).width - sp;
+    const ox = align === 'center' ? px - w / 2 : align === 'right' ? px - w : px;
+    x.fillText(str, ox, py);
+    x.letterSpacing = '0px';
+    return w;
+  };
+  // paint-filled engraving: rules and labels
+  const [pc, p] = mk();
+  p.lineWidth = 0.55;
+  const L = 10, R = 290, T = 9, B = 211;
+  const y1 = 78, y2 = 139, y3 = 180;
+  p.beginPath(); p.roundRect(L, T, R - L, B - T, 2.2); p.stroke();
+  p.lineWidth = 0.42;
+  const line = (a, b, c, d) => { p.beginPath(); p.moveTo(a, b); p.lineTo(c, d); p.stroke(); };
+  line(L, y1, R, y1); line(L, y2, R, y2); line(L, y3, R, y3);
+  const c1 = L + (R - L) / 3, c2 = L + 2 * (R - L) / 3;
+  line(c1, y1, c1, y2); line(c2, y1, c2, y2);
+  p.font = '650 4.1px H';
+  const lab = (s, x, y) => track(p, s, x, y, 0.72);
+  lab('PRODUCTION', L + 4, T + 7);
+  lab('ROLL', L + 4, y1 + 7); lab('SCENE', c1 + 4, y1 + 7); lab('TAKE', c2 + 4, y1 + 7);
+  const words = [['DAY', 34], ['DUSK', 74], ['NIGHT', 116], ['INT', 160], ['EXT', 194], ['SYNC', 230], ['MOS', 264]];
+  p.font = '600 6.6px H';
+  words.forEach(([w, x]) => track(p, w, x, y2 + 23.6, 0.9, 'center'));
+  p.font = '600 4.7px H';
+  track(p, 'DOCUMENTARY RESEARCH', L + 6, y3 + 18.2, 0.62);
+  track(p, 'SCRIPT DEVELOPMENT', 135, y3 + 18.2, 0.62, 'center');
+  track(p, 'CREATIVE PROJECT COORDINATION', R - 6, y3 + 18.2, 0.62, 'right');
+  // brass inlay: the name
+  const [bc, b] = mk();
+  b.font = '400 39px G';
+  b.textAlign = 'center'; b.letterSpacing = '-0.35px';
+  b.fillText('Sundous Jamo', 150, 58.5);
+  return [pc.toDataURL('image/png'), bc.toDataURL('image/png'), b.measureText('Sundous Jamo').width];
+});
+const [paint, brass] = await draw();
+const out = document.getElementById('out');
+out.textContent = '';
+for (const [name, url] of [['slate-paint.png', paint], ['slate-brass.png', brass]]) {
+  const a = document.createElement('a');
+  Object.assign(a, { href: url, download: name, textContent: `Save ${name}` });
+  out.append(a);
+}
+</script>
+</html>
